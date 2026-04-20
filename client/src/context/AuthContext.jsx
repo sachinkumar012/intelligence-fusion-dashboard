@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import axios from 'axios';
+import { API } from '../services/api';
 
 const AuthContext = createContext(null);
 
@@ -17,9 +17,7 @@ export function AuthProvider({ children }) {
                 return;
             }
             try {
-                const { data } = await axios.get('/api/auth/me', {
-                    headers: { Authorization: `Bearer ${savedToken}` },
-                });
+                const { data } = await API.get('/auth/me');
                 setUser(data);
                 setToken(savedToken);
             } catch {
@@ -34,7 +32,7 @@ export function AuthProvider({ children }) {
     }, []);
 
     const login = useCallback(async (email, password) => {
-        const { data } = await axios.post('/api/auth/login', { email, password });
+        const { data } = await API.post('/auth/login', { email, password });
         localStorage.setItem('token', data.token);
         setToken(data.token);
         setUser(data.user);
@@ -42,7 +40,7 @@ export function AuthProvider({ children }) {
     }, []);
 
     const register = useCallback(async (name, email, password) => {
-        const { data } = await axios.post('/api/auth/register', { name, email, password });
+        const { data } = await API.post('/auth/register', { name, email, password });
         localStorage.setItem('token', data.token);
         setToken(data.token);
         setUser(data.user);
